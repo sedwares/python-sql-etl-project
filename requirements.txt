@@ -1,1 +1,2 @@
-pamdas
+pandas
+python-dotenv
