@@ -1,4 +1,5 @@
 import pandas as pd
+from sqlalchemy import text
 
 from src.database import get_engine
 from src.logging_config import logger
@@ -16,12 +17,16 @@ TARGET_COLUMNS = [
 ]
 
 
-def load_sales_data(df: pd.DataFrame) -> None:
+def load_sales_data(
+    df: pd.DataFrame,
+    truncate: bool = True,
+) -> None:
     """
     Load transformed sales data into the PostgreSQL fact_sales table.
 
     Args:
         df: Transformed sales DataFrame ready for loading.
+        truncate: Whether to delete existing table records before loading.
 
     Raises:
         ValueError: If required target columns are missing.
@@ -41,12 +46,23 @@ def load_sales_data(df: pd.DataFrame) -> None:
 
     engine = get_engine()
 
-    load_df.to_sql(
-        name=TARGET_TABLE,
-        con=engine,
-        if_exists="append",
-        index=False,
-    )
+    with engine.begin() as connection:
+        if truncate:
+            connection.execute(
+                text(f"TRUNCATE TABLE {TARGET_TABLE}")
+            )
+
+            logger.info(
+                "Truncated table %s before load",
+                TARGET_TABLE,
+            )
+
+        load_df.to_sql(
+            name=TARGET_TABLE,
+            con=connection,
+            if_exists="append",
+            index=False,
+        )
 
     logger.info(
         "Loaded %s records into %s",

@@ -33,7 +33,7 @@ def test_load_sales_data_success(monkeypatch):
         "test_fact_sales",
     )
 
-    load_sales_data(test_df)
+    load_sales_data(test_df, truncate=False)
 
     with engine.connect() as connection:
         result = connection.execute(
