@@ -1,7 +1,6 @@
-"order_id,order_date,product,quantity,unit_price
+order_id,order_date,product,quantity,unit_price
 1,2024-01-01,Widget A,2,10.0
 2,2024-01-02,Widget B,1,15.5
 3,2024-01-03,Widget A,5,10.0
 4,2024-01-04,Widget C,3,7.0
 5,2024-01-04,Widget B,2,15.5
-"
